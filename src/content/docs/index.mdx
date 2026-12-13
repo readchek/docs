@@ -1,9 +1,10 @@
 ---
-title: Chek Docs
-description: Run your own Chek server, build on its API, write source extensions, and embed Chek Reader.
+title: Self-hosting and API guides
+description: Run Chek server with Docker, connect Komga or Kavita, build clients with the HTTP API, write source extensions and embed Chek Reader.
 template: splash
 hero:
-  tagline: Run your own Chek server, build a client on its API, and find out how the pieces of Chek fit together.
+  title: Chek Docs
+  tagline: Host your own library of books and comics with Chek server, build an API client or add Chek Reader to your app.
   actions:
     - text: Run a server
       link: /get-started/quick-start/
@@ -25,12 +26,18 @@ import { Card, CardGrid } from "@astrojs/starlight/components"
     overview](/api/overview/).
   </Card>
   <Card title="Write extensions" icon="puzzle">
-    A source extension is a WebAssembly component that the server runs in a sandbox. Until its
-    guides are on this site, read the [extension
-    README](https://github.com/readchek/chek/blob/main/extensions/README.md).
+    Chek server runs source extensions in a WebAssembly sandbox.
+    [Write a source extension](/extensions/write-a-source/) and
+    [publish an extension repository](/extensions/publish-a-repository/).
   </Card>
   <Card title="Embed Chek Reader" icon="open-book">
-    Chek Reader is the Swift package that reads EPUB, PDF, and comics in the app. Until its guides are
-    on this site, read [the Chek Reader README](https://github.com/readchek/chek-reader#readme).
+    Open EPUB files, PDFs and comics in your app. Add Chek Reader to
+    [an Apple app](/reader/apple/) or [a web app](/reader/web/).
   </Card>
 </CardGrid>
+
+## Do I need a Chek server?
+
+You can read local files in [Chek](https://chek.page/) on iPhone and iPad without an account or a server.
+To sync your reading position across devices or [read in a browser](/self-hosting/web-app/), use a Chek server.
+It can also [connect to your Komga or Kavita library](/self-hosting/komga-and-kavita/).

@@ -12,6 +12,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Chek Docs",
+      routeMiddleware: "./src/metadata.ts",
       description:
         "Run your own Chek server, build on its API, write source extensions and embed Chek Reader.",
       logo: { src: "./src/assets/mark.svg", alt: "Chek" },
