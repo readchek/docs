@@ -8,9 +8,12 @@ import {
   writeWorkerConfig,
 } from "@cloudflare/build-output-utils"
 import config from "../cloudflare.config.ts"
+import { linkOperations } from "./operation-links.ts"
 
 const root = resolve(import.meta.dir, "..")
 const dist = resolve(root, "dist")
+
+await linkOperations(dist)
 
 // Keep Astro's index as the source for both public sitemap URLs.
 await Bun.write(resolve(dist, "sitemap.xml"), Bun.file(resolve(dist, "sitemap-index.xml")))
