@@ -12,6 +12,9 @@ import config from "../cloudflare.config.ts"
 const root = resolve(import.meta.dir, "..")
 const dist = resolve(root, "dist")
 
+// Keep Astro's index as the source for both public sitemap URLs.
+await Bun.write(resolve(dist, "sitemap.xml"), Bun.file(resolve(dist, "sitemap-index.xml")))
+
 // Astro names its bundles by content hash and the fonts carry theirs, so
 // both can be cached for good. Pages always check for updates.
 await Bun.write(
