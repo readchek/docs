@@ -11,6 +11,7 @@ Chek server reads its settings from environment variables only. Every variable i
 | --- | --- | --- |
 | `CHEK_BIND` | `127.0.0.1:8080`. In the image, `0.0.0.0:8080` | The address and port to listen on |
 | `CHEK_DATA_DIR` | `./data`. In the image, `/data` | The folder for the database, covers, and extensions |
+| `CHEK_FOLDER_SCAN_MINUTES` | `60` | How often, in minutes, the server scans folder libraries for changes. `0` turns off the timer |
 | `CHEK_SCAN_WORKERS` | One less than the number of cores | The number of files that a scan reads at once |
 | `CHEK_SETUP_TOKEN` | A random token, written to the log | The token that creates the first admin account. It must be 32 or more characters |
 | `CHEK_WEB_DIR` | None. In the image, `/usr/share/chek/web` | The folder with the [web app's](/self-hosting/web-app/) build. The server serves it at `/`, with the admin panel at `/admin`. `CHEK_ADMIN_DIR` is its old name and still works |
@@ -28,7 +29,7 @@ Chek server reads its settings from environment variables only. Every variable i
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CHEK_PUBLIC_URL` | None | The address that people use to reach the server. Sign-in providers need it |
+| `CHEK_PUBLIC_URL` | None | The address that people use to reach the server. Sign-in providers need it. [MCP](/api/mcp/) uses it for sign-in and download addresses when your proxy changes the `Host` header |
 | `CHEK_OIDC_PROVIDERS` | None | Comma-separated ids of OpenID Connect providers, such as `authentik,google` |
 | `CHEK_OIDC_REDIRECTS` | `chek://` | Comma-separated prefixes, besides `CHEK_PUBLIC_URL`, that an app may give as its redirect URI |
 | `CHEK_DEMO_USERS` | None | Comma-separated names of accounts that are shared demo accounts |

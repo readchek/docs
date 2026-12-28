@@ -28,7 +28,7 @@ The admin panel signs you in and opens **Add a library**. After the first admin 
 3. In **Name**, enter the name that readers see.
 4. Click **Add library**.
 
-The server starts the first scan at once. It also scans every folder library each time it starts. That scan skips files whose size and modification time haven't changed. To pick up changes while the server runs, open the library in **Libraries** and click **Scan now**.
+The server starts the first scan at once. It also scans every folder library each time it starts, and again every hour. A scan skips files whose size and modification time haven't changed. To scan more or less often, set `CHEK_FOLDER_SCAN_MINUTES`. To pick up changes at once, open the library in **Libraries** and click **Scan now**.
 
 A library can also read a [Komga or Kavita server](/self-hosting/komga-and-kavita/) or run an [extension](/self-hosting/extensions/#turn-an-extension-into-a-library).
 
