@@ -15,7 +15,7 @@ bun install
 bun run dev        # http://localhost:4321
 ```
 
-Before a pull request, run `bun run lint`, `bun run format:check`, `bun run check` and `bun run build`; CI runs them too. [AGENTS.md](AGENTS.md) covers how the site is built and how to write for it.
+Before a pull request, run `bun run lint`, `bun run format:check`, `bun run check`, `bun run build` and `bun run test:a11y`; CI runs them too. [AGENTS.md](AGENTS.md) covers how the site is built and how to write for it.
 
 ## Deploy
 

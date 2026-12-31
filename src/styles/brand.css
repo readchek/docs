@@ -50,6 +50,8 @@
 }
 
 :root[data-theme="light"] {
+  /* Starlight's red is too pale on mist for "required" in the reference. */
+  --sl-color-red: #c4321f;
   --sl-color-white: #171820;
   --sl-color-gray-1: #23242e;
   --sl-color-gray-2: #3a3b46;
@@ -82,6 +84,12 @@
 .sidebar-content [aria-current="page"]:focus {
   background-color: var(--chek-blue);
   color: var(--chek-on-blue);
+}
+
+/* The reference puts examples on a darker grey, which the light code theme's
+   greens and purples don't read on. */
+:root[data-theme="light"] .sl-openapi-example {
+  --sl-color-gray-5: #eef0f8;
 }
 
 h1,
