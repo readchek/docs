@@ -36,6 +36,12 @@ bun run lint && bun run format:check && bun run check && bun run build
 
 The build fetches `openapi.yaml` from GitHub, so it needs network. Pushes to `main` deploy through `.github/workflows/deploy.yml`. `bun run deploy` builds and publishes from your own machine, after `cf auth login`.
 
+## Gotchas
+
+- Every push to `main` publishes docs.chek.page, so merge only with a maintainer's approval.
+- `chekRelease` in `astro.config.ts` must name a tag that exists in readchek/chek, or the build fails.
+- Raising `chekRelease` is its own task. Follow `.claude/skills/raise-chek-release`.
+
 ## Writing
 
 Pages follow the pstack `technical-writing` and `unslop` skills.
