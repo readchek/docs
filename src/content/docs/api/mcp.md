@@ -55,7 +55,7 @@ The server offers five tools. The client doesn't load every operation of the API
 
 | Tool | What it does |
 | --- | --- |
-| `getOverview` | Returns the signed-in account, the libraries, what you are reading, and the installed extensions in one call. Needs Chek server NEXT_RELEASE or later |
+| `getOverview` | Returns the signed-in account, the libraries, what you are reading, and the installed extensions in one call. Needs Chek server 0.7.0 or later |
 | `findOperations` | Finds the API operations that match a few words, such as `reading progress` |
 | `describeOperation` | Returns the description of an operation and the JSON Schema of its arguments |
 | `callOperation` | Runs an operation on your server as you |
@@ -67,7 +67,7 @@ The operations are the operations in the [API reference](/api/reference/). The s
 
 Files, large images, and exported chapters come back as a download link under `/mcp/downloads`. Each link works for one hour.
 
-The server also offers four prompts, such as `reading-now`. A client that supports MCP prompts lists them. They need Chek server NEXT_RELEASE or later.
+The server also offers four prompts, such as `reading-now`. A client that supports MCP prompts lists them. They need Chek server 0.7.0 or later.
 
 For the calls that an agent makes with these tools, read [Use Chek from an AI agent](/api/agents/).
 

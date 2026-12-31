@@ -12,7 +12,7 @@ To use the reader in an iPhone, iPad or Mac app, read [Add Chek Reader to an App
 The package is not on npm. To install it, name the repository and a release tag:
 
 ```sh
-bun add github:readchek/chek-reader#0.3.1
+bun add github:readchek/chek-reader#0.3.2
 ```
 
 ## Show a comic

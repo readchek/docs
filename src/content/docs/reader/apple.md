@@ -18,7 +18,7 @@ To add Chek Reader with Swift Package Manager, add this dependency:
 
 ```swift
 dependencies: [
-	.package(url: "https://github.com/readchek/chek-reader.git", from: "0.3.1"),
+	.package(url: "https://github.com/readchek/chek-reader.git", from: "0.3.2"),
 ],
 ```
 

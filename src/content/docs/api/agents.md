@@ -3,7 +3,7 @@ title: Use Chek from an AI agent
 description: Call a Chek server from an agent or a script over MCP. Find an operation, read its arguments, call it, export a chapter, and handle errors.
 ---
 
-An agent can do everything that the Chek apps do: search libraries and sources, read and save reading progress, manage libraries and extensions, and export chapters. This page shows the calls an agent makes, with the answers from Chek server NEXT_RELEASE.
+An agent can do everything that the Chek apps do: search libraries and sources, read and save reading progress, manage libraries and extensions, and export chapters. This page shows the calls an agent makes, with the answers from Chek server 0.7.0.
 
 To connect Claude or Codex by hand, read [Connect an AI assistant over MCP](/api/mcp/) first. This page is for the agent itself, and for you when you write one.
 
@@ -11,7 +11,7 @@ To connect Claude or Codex by hand, read [Connect an AI assistant over MCP](/api
 
 | Way | Use it when |
 | --- | --- |
-| `POST /mcp` on the server | The agent can reach the server over HTTPS. Needs Chek server 0.6.0 or later. This page describes NEXT_RELEASE |
+| `POST /mcp` on the server | The agent can reach the server over HTTPS. Needs Chek server 0.6.0 or later. This page describes 0.7.0 |
 | The [`@readchek/mcp`](https://www.npmjs.com/package/@readchek/mcp) package | The agent runs on your computer, the server is older, or exported files must land on your disk |
 | The HTTP API | You write the client yourself. Read the [API overview](/api/overview/) |
 
@@ -55,7 +55,7 @@ The answer's text is one JSON object:
 
 ```json
 {
-	"server": { "version": "NEXT_RELEASE" },
+	"server": { "version": "0.7.0" },
 	"user": { "id": 1, "name": "sam", "role": "admin" },
 	"libraries": [{ "libraryId": 1, "name": "Comics", "kind": "folder", "scan": "idle" }],
 	"continueReading": [{ "publicationId": 3, "title": "Test Comic 1", "seriesId": 2, "series": "Test Comic", "format": "cbz", "read": 0.5 }],
@@ -305,4 +305,4 @@ The server's `/mcp` has no such setting. To limit an agent there, sign it in wit
 | --- | --- |
 | [`/llms.txt`](https://docs.chek.page/llms.txt) | A list of every guide with a one-line description |
 | [`/llms-full.txt`](https://docs.chek.page/llms-full.txt) | Every guide in one Markdown file |
-| [`openapi.yaml`](https://github.com/readchek/chek/blob/NEXT_RELEASE/openapi.yaml) | The API contract for release NEXT_RELEASE |
+| [`openapi.yaml`](https://github.com/readchek/chek/blob/0.7.0/openapi.yaml) | The API contract for release 0.7.0 |

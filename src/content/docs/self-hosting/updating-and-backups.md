@@ -5,7 +5,7 @@ description: Move to a new release, and keep a copy of the data that you can't r
 
 ## Update to a new release
 
-Each release is a tag on `main`, such as `0.6.0`, with an image of the same name. The `latest` tag follows releases, and `edge` follows `main`. Read the [release notes](https://github.com/readchek/chek/releases) before you update.
+Each release is a tag on `main`, such as `0.7.0`, with an image of the same name. The `latest` tag follows releases, and `edge` follows `main`. Read the [release notes](https://github.com/readchek/chek/releases) before you update.
 
 To update with Docker, pull the image and run the container again with the same volumes:
 
@@ -20,7 +20,7 @@ docker stop chek && docker rm chek
 
 Keep the data volume. The server migrates the database when a new version starts. If a release changes how the server reads files, the migration starts a full rescan. So the first start after an update can scan every library again.
 
-To stay on one release, use its tag, such as `ghcr.io/readchek/chek:0.6.0`. Change the tag when you are ready to update.
+To stay on one release, use its tag, such as `ghcr.io/readchek/chek:0.7.0`. Change the tag when you are ready to update.
 
 ## Know what to back up
 
@@ -30,7 +30,7 @@ The data folder holds these files. Your books stay in your own folders, which th
 | --- | --- | --- |
 | `chek.db` | Accounts, libraries, reading positions, bookmarks, highlights, metadata edits, and settings | It's gone. Back it up |
 | `extensions/state.db` | The caches and cookies of extensions | Extensions start again from empty. People may need to verify sites again |
-| `extensions/*.wasm` | Installed extensions | The server downloads them again on the next install |
+| `extensions/*.wasm` | Installed extensions | The server downloads them again |
 | `extensions/images/` | Cached covers and pages from extensions | The server fetches them again |
 | `covers/` | Cover thumbnails | The next scan makes them again |
 
@@ -76,4 +76,6 @@ To restore a `chek.db` that you made with `sqlite3`, follow these steps:
 4. Give the file to uid 10001.
 5. Start the server.
 
-The extensions themselves aren't in the backup. After you restore into an empty folder, they still appear as installed, but they don't work. Each person removes their extensions and adds them again.
+The extensions themselves aren't in the backup. After you restore into an empty folder, the server downloads the same version of each one again when it starts. People keep their extensions and settings.
+
+If the server can't download an extension, using it fails with the reason, and the web app shows it under **Add or remove sites**. When the extension's repository can be reached again, click **Try again**. Chek 0.6.0 and earlier don't download extensions again. There, each person removes their extensions and adds them again.
