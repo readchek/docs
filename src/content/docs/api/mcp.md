@@ -66,6 +66,8 @@ The operations are the operations in the [API reference](/api/reference/). The s
 
 Files, large images, and exported chapters come back as a download link under `/mcp/downloads`. Each link works for one hour.
 
+For the calls that an agent makes with these tools, read [Use Chek from an AI agent](/api/agents/).
+
 ## Set the public address
 
 The server builds its sign-in and download addresses from the `Host` and `X-Forwarded-Proto` headers of each request. If your reverse proxy changes these headers, set `CHEK_PUBLIC_URL` to the address that people use, such as `https://chek.example.org`. For more about this variable, read [Configuration](/self-hosting/configuration/).

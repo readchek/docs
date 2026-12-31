@@ -73,7 +73,7 @@ export default defineConfig({
         },
         {
           label: "API",
-          items: ["api/overview", "api/reading", "api/mcp", ...openAPISidebarGroups],
+          items: ["api/overview", "api/reading", "api/mcp", "api/agents", ...openAPISidebarGroups],
         },
       ],
     }),
