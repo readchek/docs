@@ -20,10 +20,11 @@ export default defineConfig({
       head: [
         {
           // Wide tables and long paths scroll sideways. Safari doesn't let
-          // the keyboard into a scrolling box on its own.
+          // the keyboard into a scrolling box on its own. Which ones scroll
+          // changes with the window, a turned phone and zoom.
           tag: "script",
           attrs: { type: "module" },
-          content: `for (const box of document.querySelectorAll(".sl-markdown-content table, .sl-openapi-operation-method-path")) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0`,
+          content: `const sizes = new ResizeObserver((entries) => { for (const { target: box } of entries) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0; else box.removeAttribute("tabindex") }); for (const box of document.querySelectorAll(".sl-markdown-content table, .sl-openapi-operation-method-path")) sizes.observe(box)`,
         },
       ],
       customCss: ["./src/styles/brand.css"],
