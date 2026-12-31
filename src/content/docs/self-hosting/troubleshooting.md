@@ -5,11 +5,11 @@ description: Fix common problems with Chek server.
 
 ## The server doesn't start
 
-Read the log with `docker logs chek`. If a setting is wrong, the log names the variable and the reason, such as `CHEK_SETUP_TOKEN: use at least 32 characters`. Fix the variable and start the server again.
+Read the log with `docker logs chek`, or `docker compose logs chek` with Docker Compose. If a setting is wrong, the log names the variable and the reason, such as `CHEK_SETUP_TOKEN: use at least 32 characters`. Fix the variable and start the server again.
 
 ## The setup token isn't in the log
 
-The server writes the token only while it has no accounts. Look further back in `docker logs chek`. Or set your own token in `CHEK_SETUP_TOKEN` and restart the server.
+The server writes the token only while it has no accounts. Look further back in `docker logs chek`. Or set your own token in `CHEK_SETUP_TOKEN`, and then create the container again. A restart alone doesn't change a container's variables.
 
 If the admin panel asks you to sign in instead of showing **Set up Chek**, an admin account exists already. Sign in with it. The API answers `409 already_set_up` in the same case.
 

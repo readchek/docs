@@ -51,7 +51,10 @@ server {
 }
 ```
 
-If nginx runs on the host and Chek listens on `127.0.0.1`, set `CHEK_TRUSTED_PROXIES=127.0.0.1`.
+If nginx runs on the host, the address to trust depends on how Chek runs:
+
+- If Chek runs in Docker, its requests come from the Docker network's gateway, not from `127.0.0.1`. Set `CHEK_TRUSTED_PROXIES=172.16.0.0/12`, which covers Docker's usual networks. Publish the port as `127.0.0.1:8080:8080`, so only the host can connect to it. If your Docker uses other addresses, such as Docker Desktop, find the proxy's address in `docker logs chek`. Before you set the variable, each request's `client.address` is the address to trust.
+- If Chek runs on the host without Docker, set `CHEK_TRUSTED_PROXIES=127.0.0.1`.
 
 ## Use Cloudflare
 
@@ -72,4 +75,4 @@ Cloudflare limits the size of a request body. On the Free and Pro plans, the lim
 - The server has HTTPS on a domain that you control, such as `chek.example.org`.
 - `CHEK_TRUSTED_PROXIES` names the proxy. Behind Cloudflare, `CHEK_CLIENT_IP_HEADER` is set too.
 - If you use [sign-in providers](/self-hosting/sign-in-providers/), `CHEK_PUBLIC_URL` is the HTTPS address, such as `https://chek.example.org`.
-- Port `8080` isn't published to the internet. In Compose, the service uses `expose` instead of `ports`.
+- Port `8080` isn't published to the internet. With a proxy in a container, the service uses `expose` instead of `ports`. With a proxy on the host, it publishes `127.0.0.1:8080:8080`.

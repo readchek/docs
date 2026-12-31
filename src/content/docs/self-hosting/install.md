@@ -57,11 +57,15 @@ volumes:
   chek-data:
 ```
 
-Then start it with a random setup token:
+Put a random setup token in a file named `.env` next to `compose.yaml`, print it, and start the server:
 
 ```sh
-CHEK_SETUP_TOKEN=$(openssl rand -hex 24) docker compose up -d
+echo "CHEK_SETUP_TOKEN=$(openssl rand -hex 24)" > .env
+cat .env
+docker compose up -d
 ```
+
+You need the token to [create the admin account](/self-hosting/first-steps/#create-the-admin-account). Docker Compose reads `.env` for every command, so keep the file.
 
 If a reverse proxy runs on the same Docker network, replace `ports` with `expose: ["8080"]`. Then set `CHEK_TRUSTED_PROXIES`, as [Serve Chek over HTTPS](/self-hosting/reverse-proxy/) describes.
 
@@ -86,7 +90,7 @@ The Compose file mounts no folders of books. To read files from the host, add a 
 
 ## Build it from source
 
-To build the server, you need a recent stable Rust and two libraries. Chek uses [libvips](https://www.libvips.org) to make cover thumbnails and [libarchive](https://www.libarchive.org) to read RAR and 7-Zip comics.
+To build the server, you need Rust 1.97 or later and two libraries. Chek uses [libvips](https://www.libvips.org) to make cover thumbnails and [libarchive](https://www.libarchive.org) to read RAR and 7-Zip comics.
 
 1. Install the libraries.
 
@@ -95,14 +99,14 @@ To build the server, you need a recent stable Rust and two libraries. Chek uses 
    brew install vips libarchive             # macOS
    ```
 
-2. Clone the repository and run the server.
+2. Clone the release and run the server.
 
    ```sh
-   git clone https://github.com/readchek/chek
+   git clone --branch 0.6.0 https://github.com/readchek/chek
    cd chek
-   cargo run --release --bin chek
+   CHEK_DATA_DIR="$PWD/data" cargo run --release --bin chek-server
    ```
 
-A server built from source listens on `127.0.0.1:8080` and keeps its data in `./data`. To change them, set `CHEK_BIND` and `CHEK_DATA_DIR`.
+A server built from source listens on `127.0.0.1:8080`. To change the address, set `CHEK_BIND`. Release 0.6.0 stops at start if `CHEK_DATA_DIR` is a relative path, so give it a full path. The binary named `chek` is a different tool, for [writing sources](/extensions/write-a-source/).
 
 To build the image yourself, run `docker build -t chek .` in the repository. For the image with Chromium, run `docker build --target browser -t chek-browser .`.

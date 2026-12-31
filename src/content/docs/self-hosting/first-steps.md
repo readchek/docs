@@ -15,7 +15,7 @@ If the server has an HTTPS address, you can also manage it from [app.chek.page/a
 
 A server with no accounts shows **Set up Chek**.
 
-1. In **Setup token**, enter the token. If you set `CHEK_SETUP_TOKEN`, use that value. If you didn't, find the one-time token in the log with `docker logs chek`.
+1. In **Setup token**, enter the token. If you set `CHEK_SETUP_TOKEN`, use that value. If you didn't, find the one-time token in the log with `docker logs chek`. With Docker Compose, run `docker compose logs chek`.
 2. Fill in **Your name**, **Password**, and **Password again**. The password needs 8 or more characters.
 3. Click **Create admin account**.
 

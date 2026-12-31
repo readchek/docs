@@ -11,11 +11,11 @@ This page takes you from an empty folder to a built source. To put the result on
 
 You need these tools:
 
-- Rust, with the `wasm32-wasip2` target. To add the target, run `rustup target add wasm32-wasip2`.
+- Rust 1.97 or later, with the `wasm32-wasip2` target. To add the target, run `rustup target add wasm32-wasip2`.
 - The `chek` command. To install it, run this command:
 
 ```sh
-cargo install --git https://github.com/readchek/chek chek-cli
+cargo install --git https://github.com/readchek/chek --tag 0.6.0 chek-cli
 ```
 
 ## Start a source
@@ -106,7 +106,7 @@ If the source's chapters are books, such as EPUB or PDF files, also implement `c
 - `formats` lists what the chapters come in: `ContentFormat::Images`, `Epub` or `Pdf`. The server reads it without network access.
 - `read(chapter_id)` returns a `Reading`. For a book, its content is `Content::File` with an `Asset`. For image chapters, its content is `Content::Pages`.
 - An `Asset` holds the URL and headers that the server downloads the file with, and the file's format. Its `id` stays the same on every call and changes when the file changes.
-- For an openly licensed publication, fill `rights` with the license, an H		PS link to it, the credit it asks for, and an H		PS link to the publication's page. Readers see them with the chapter.
+- For an openly licensed publication, fill `rights` with the license, an HTTPS link to it, the credit it asks for, and an HTTPS link to the publication's page. Readers see them with the chapter.
 
 The server downloads a file only from the manifest's sites. A file can be up to 128 MiB and must arrive within five minutes. The server refuses a file that doesn't start as its format does, such as a sign-in page.
 

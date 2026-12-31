@@ -38,7 +38,7 @@ The data folder holds these files. Your books stay in your own folders, which th
 
 The database uses SQLite's WAL mode. If you copy `chek.db` while the server writes to it, the copy can be incomplete. Use one of these two ways.
 
-To back up with the server stopped, stop it and copy the files:
+To back up with the server stopped, stop it and copy the files. These commands are for the `docker run` setup. Docker Compose puts the project's folder name in front of the volume's name, so run `docker volume ls` to find it. Then use that name in place of `chek-data`, and use `docker compose stop` and `docker compose start`.
 
 ```sh
 docker stop chek
@@ -47,10 +47,33 @@ docker run --rm -v chek-data:/data -v "$PWD":/backup debian:trixie-slim \
 docker start chek
 ```
 
-To back up while the server runs, use the `sqlite3` tool on the host:
+To back up while the server runs, use the `sqlite3` tool on the host. To find the folder of a Docker volume, run `docker volume inspect chek-data`. You might need `sudo` to read it.
 
 ```sh
 sqlite3 /path/to/data/chek.db ".backup '/backups/chek.db'"
 ```
 
-To restore, put `chek.db` in an empty data folder before the server starts.
+## Restore a backup
+
+The server runs as uid 10001, so that user must own the restored files. If it doesn't, the server stops with `attempt to write a readonly database`.
+
+Stop the server before you restore. If it's still running, it can ignore the restored database without an error.
+
+To restore the archive from a stopped server into the `chek-data` volume, run these commands. With Docker Compose, use your volume's name in place of `chek-data`, and use `docker compose stop` and `docker compose start`.
+
+```sh
+docker stop chek
+docker run --rm -v chek-data:/data -v "$PWD":/backup debian:trixie-slim sh -c \
+	'rm -f /data/chek.db-wal /data/chek.db-shm /data/extensions/state.db-wal /data/extensions/state.db-shm && tar xzf /backup/chek-data.tgz -C /data && chown -R 10001 /data'
+docker start chek
+```
+
+To restore a `chek.db` that you made with `sqlite3`, follow these steps:
+
+1. Stop the server.
+2. Delete `chek.db-wal` and `chek.db-shm` from the data folder.
+3. Copy your backup over `chek.db`.
+4. Give the file to uid 10001.
+5. Start the server.
+
+The extensions themselves aren't in the backup. After you restore into an empty folder, they still appear as installed, but they don't work. Each person removes their extensions and adds them again.

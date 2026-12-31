@@ -13,8 +13,10 @@ Most people manage repositories and installs in the Chek app, so they never call
 
 A repository is an `index.json` file and the components that it lists, served over HTTPS. There are two kinds:
 
-- A server-wide repository belongs to the admins, and every user sees it. A new server starts with the official repository, `https://chek.page/extensions/index.json`. An admin can remove it.
+- A server-wide repository belongs to the admins, and every user sees it. A new server starts with one repository, `https://chek.page/extensions/index.json`, which lists no extensions. An admin can remove it.
 - A personal repository belongs to one user, and only that user sees it.
+
+To get the two official extensions, Pepper&Carrot and Project Gutenberg Classics, add `https://extensions.chek.page/index.json`. In the admin panel, open **Extensions**, paste the address into **Address**, and click **Add repository**.
 
 By default, only admins can add repositories. To let every user add personal repositories, turn on **Let people add any repository** under **Extensions** in the admin panel. With the API, turn on `allowAnyRepository`:
 
@@ -30,7 +32,7 @@ The server reads every repository's index every six hours, so new versions appea
 
 ## Install an extension
 
-Each user installs extensions for themselves. When a user installs one, the server does these checks:
+Each user installs extensions for themselves. In the web app, open **Sites**, click **Add or remove sites**, and then click **Add** next to an extension. When a user installs one, the server does these checks:
 
 1. It downloads the component and checks its SHA-256 digest against the index.
 2. It checks that the component declares the same id, version, sites, and capabilities as the index.
@@ -49,6 +51,20 @@ To get the newer versions, [update to a new release](/self-hosting/updating-and-
 ## Turn an extension into a library
 
 An admin can make a library from an extension that the admin installed. An admin grants the library to readers like any other library.
+
+To make one in the web app, open the extension under **Sites**, open a series, and click **Follow**. The first time, you name the new library. To give readers the library, open their account under **People** in the admin panel.
+
+With the API, make the library with the extension's id, and then follow series into it:
+
+```sh
+curl -X POST $SERVER/api/v1/libraries \
+	-H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+	-d '{"name": "Pepper", "extension": {"extensionId": "page.chek.peppercarrot"}}'
+
+curl -X POST $SERVER/api/v1/libraries/<libraryId>/series \
+	-H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+	-d '{"seriesId": "peppercarrot"}'
+```
 
 - The library starts empty. It holds only the series that an admin follows into it.
 - It syncs on the same schedule as [Komga and Kavita libraries](/self-hosting/komga-and-kavita/#sync-a-library).
