@@ -17,6 +17,16 @@ export default defineConfig({
         "Run your own Chek server, build on its API, write source extensions and embed Chek Reader.",
       logo: { src: "./src/assets/mark.svg", alt: "Chek" },
       favicon: "/favicon.svg",
+      head: [
+        {
+          // Wide tables and long paths scroll sideways. Safari doesn't let
+          // the keyboard into a scrolling box on its own. Which ones scroll
+          // changes with the window, a turned phone and zoom.
+          tag: "script",
+          attrs: { type: "module" },
+          content: `const boxes = document.querySelectorAll(".sl-markdown-content table, .sl-openapi-operation-method-path"); const sizes = new ResizeObserver(() => { for (const box of boxes) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0; else box.removeAttribute("tabindex") }); for (const box of boxes) for (const part of [box, ...box.children]) sizes.observe(part)`,
+        },
+      ],
       customCss: ["./src/styles/brand.css"],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/readchek" }],
       editLink: { baseUrl: "https://github.com/readchek/docs/edit/main/" },
