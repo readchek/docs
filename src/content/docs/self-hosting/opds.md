@@ -3,7 +3,7 @@ title: Browse Chek from an OPDS reader
 description: Add Chek to Thorium, KOReader, or another OPDS 2 reader.
 ---
 
-Chek serves an [OPDS 2](https://drafts.opds.io/opds-2.0) catalog. Reading apps that support OPDS 2 can browse it and download from it.
+Chek serves an [OPDS 2](https://specs.opds.io/opds-2.0) catalog. Reading apps that support OPDS 2 can browse it and download from it.
 
 1. In the reading app, add this catalog address:
 

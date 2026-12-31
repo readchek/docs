@@ -55,7 +55,7 @@ A book needs the frame files. Each part of a book opens in a sandboxed frame, wh
 3. Open the EPUB and make a `BookView`:
 
 	```ts
-	import { BookView, Epub } from "@readchek/reader"
+	import { BookView, Epub, defaultBookPreferences } from "@readchek/reader"
 
 	const epub = await Epub.open(await response.blob())
 	const view = new BookView(
@@ -67,7 +67,7 @@ A book needs the frame files. Each part of a book opens in a sandboxed frame, wh
 			externalLink: (url) => open(url, "_blank", "noopener"),
 			error: (error) => show(error),
 		},
-		{ frameUrl: "/reader-frame/frame.html" },
+		{ frameUrl: "/reader-frame/frame.html", preferences: defaultBookPreferences },
 		savedLocator,
 	)
 	```

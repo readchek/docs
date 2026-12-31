@@ -24,5 +24,5 @@ The app reads files on the device without a server. A server adds three things. 
 - To build a client, a script, or an integration, read the [API overview](/api/overview/) and the [API reference](/api/reference/).
 - To use your library from Claude, Codex, or another AI assistant, read [Connect an AI assistant over MCP](/api/mcp/).
 - To browse Chek from an OPDS reader, read [Browse Chek from an OPDS reader](/self-hosting/opds/).
-- To write a source, read the [extension README](https://github.com/readchek/chek/blob/main/extensions/README.md). It covers the `chek ext` command.
-- To add a reader to your own Swift app, read [the Chek Reader README](https://github.com/readchek/chek-reader#readme).
+- To write a source, read [Write a source](/extensions/write-a-source/).
+- To add a reader to your own Swift app, read [Add Chek Reader to an Apple app](/reader/apple/). For a web app, read [Add Chek Reader to a web app](/reader/web/).
