@@ -18,7 +18,7 @@ To add Chek Reader with Swift Package Manager, add this dependency:
 
 ```swift
 dependencies: [
-	.package(url: "https://github.com/readchek/chek-reader.git", from: "0.3.2"),
+	.package(url: "https://github.com/readchek/chek-reader.git", from: "0.4.0"),
 ],
 ```
 
@@ -92,6 +92,8 @@ ReaderView(
 ```
 
 A location carries the text at the start of the page. A saved location opens on the same passage after the text size or the screen changes.
+
+`onLocationChange` also reports the page that a book opens on, and a page that is laid out again. Those pages can start before the saved place. If you use your own `ReaderController`, save `controller.turnedLocation` instead. It changes only when the reader turns or jumps to a page, and it is `nil` until then.
 
 ## Open from other sources
 
