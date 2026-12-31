@@ -53,7 +53,7 @@ server {
 
 If nginx runs on the host, the address to trust depends on how Chek runs:
 
-- If Chek runs in Docker, its requests come from the Docker network's gateway, not from `127.0.0.1`. Set `CHEK_TRUSTED_PROXIES=172.16.0.0/12`, which covers Docker's usual networks. Publish the port as `127.0.0.1:8080:8080`, so only the host can connect to it.
+- If Chek runs in Docker, its requests come from the Docker network's gateway, not from `127.0.0.1`. Set `CHEK_TRUSTED_PROXIES=172.16.0.0/12`, which covers Docker's usual networks. Publish the port as `127.0.0.1:8080:8080`, so only the host can connect to it. If your Docker uses other addresses, such as Docker Desktop, find the proxy's address in `docker logs chek`. Before you set the variable, each request's `client.address` is the address to trust.
 - If Chek runs on the host without Docker, set `CHEK_TRUSTED_PROXIES=127.0.0.1`.
 
 ## Use Cloudflare
