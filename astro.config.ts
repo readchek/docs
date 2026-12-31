@@ -24,7 +24,7 @@ export default defineConfig({
           // changes with the window, a turned phone and zoom.
           tag: "script",
           attrs: { type: "module" },
-          content: `const sizes = new ResizeObserver((entries) => { for (const { target: box } of entries) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0; else box.removeAttribute("tabindex") }); for (const box of document.querySelectorAll(".sl-markdown-content table, .sl-openapi-operation-method-path")) sizes.observe(box)`,
+          content: `const boxes = document.querySelectorAll(".sl-markdown-content table, .sl-openapi-operation-method-path"); const sizes = new ResizeObserver(() => { for (const box of boxes) if (box.scrollWidth > box.clientWidth) box.tabIndex = 0; else box.removeAttribute("tabindex") }); for (const box of boxes) for (const part of [box, ...box.children]) sizes.observe(part)`,
         },
       ],
       customCss: ["./src/styles/brand.css"],
