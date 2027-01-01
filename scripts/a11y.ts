@@ -35,35 +35,41 @@ const looks = {
   narrow: { colorScheme: "light", viewport: { width: 320, height: 640 } },
 } as const
 
+// Each look checks the two halves of the pages at once.
+const half = Math.ceil(pages.length / 2)
+const parts = [pages.slice(0, half), pages.slice(half)]
 const found = await Promise.all(
-  Object.entries(looks).map(async ([look, options]) => {
-    const problems: string[] = []
-    const context = await browser.newContext({ ...options, reducedMotion: "reduce" })
-    const page = await context.newPage()
-    for (const path of pages) {
-      const response = await page.goto(new URL(path, server.url).href)
-      if (!response?.ok()) problems.push(`${path}: the build has no such page`)
-      // The pages finish setting themselves up once the browser is idle.
-      await page.waitForTimeout(400)
-      await page.evaluate(axe)
-      const wrong = await page.evaluate(async (off) => {
-        const { axe } = window as unknown as { axe: typeof import("axe-core") }
-        const { violations } = await axe.run(document, {
-          iframes: false,
-          runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
-          rules: Object.fromEntries(off.map((rule) => [rule, { enabled: false }])),
-        })
-        const list = violations.flatMap((rule) =>
-          rule.nodes.map((node) => `${rule.id}: ${node.target.join(" ")}`),
-        )
-        const { scrollWidth, clientWidth } = document.documentElement
-        if (scrollWidth > clientWidth) list.push(`runs ${scrollWidth - clientWidth}px off the side`)
-        return list
-      }, off)
-      problems.push(...wrong.map((problem) => `${path} (${look}) ${problem}`))
-    }
-    return problems
-  }),
+  Object.entries(looks).flatMap(([look, options]) =>
+    parts.map(async (pages) => {
+      const problems: string[] = []
+      const context = await browser.newContext({ ...options, reducedMotion: "reduce" })
+      const page = await context.newPage()
+      for (const path of pages) {
+        const response = await page.goto(new URL(path, server.url).href)
+        if (!response?.ok()) problems.push(`${path}: the build has no such page`)
+        // The pages finish setting themselves up once the browser is idle.
+        await page.waitForTimeout(400)
+        await page.evaluate(axe)
+        const wrong = await page.evaluate(async (off) => {
+          const { axe } = window as unknown as { axe: typeof import("axe-core") }
+          const { violations } = await axe.run(document, {
+            iframes: false,
+            runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+            rules: Object.fromEntries(off.map((rule) => [rule, { enabled: false }])),
+          })
+          const list = violations.flatMap((rule) =>
+            rule.nodes.map((node) => `${rule.id}: ${node.target.join(" ")}`),
+          )
+          const { scrollWidth, clientWidth } = document.documentElement
+          if (scrollWidth > clientWidth)
+            list.push(`runs ${scrollWidth - clientWidth}px off the side`)
+          return list
+        }, off)
+        problems.push(...wrong.map((problem) => `${path} (${look}) ${problem}`))
+      }
+      return problems
+    }),
+  ),
 )
 await browser.close()
 await server.stop()
