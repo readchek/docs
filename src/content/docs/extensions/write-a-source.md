@@ -11,11 +11,28 @@ This page takes you from an empty folder to a built source. To put the result on
 
 You need these tools:
 
-- Rust 1.97 or later, with the `wasm32-wasip2` target. To add the target, run `rustup target add wasm32-wasip2`.
-- The `chek` command. To install it, run this command:
+- Rust 1.97 or later, with the `wasm32-wasip2` target. To install Rust, use [rustup](https://rustup.rs). To add the target, run `rustup target add wasm32-wasip2`.
+- The `chek` command.
+
+Chek 0.7.0 comes with the command built for three kinds of computer:
+
+| Computer | Target |
+| --- | --- |
+| Mac with Apple silicon | `aarch64-apple-darwin` |
+| Linux on x86-64 | `x86_64-unknown-linux-gnu` |
+| Linux on ARM64 | `aarch64-unknown-linux-gnu` |
+
+To install the command, set `TARGET` to your computer's target and run these commands. They put `chek` in Cargo's folder, which rustup adds to your `PATH`.
 
 ```sh
-cargo install --git https://github.com/readchek/chek --tag 0.7.0 chek-cli
+TARGET=aarch64-apple-darwin
+curl -fsSL https://github.com/readchek/chek/releases/download/0.7.0/chek-$TARGET.tar.gz | tar -xz -C ~/.cargo/bin
+```
+
+On any other computer, compile the command instead. This takes a few minutes:
+
+```sh
+cargo install --locked --git https://github.com/readchek/chek --tag 0.7.0 chek-cli
 ```
 
 ## Start a source
@@ -28,6 +45,8 @@ cd my-source
 ```
 
 The crate builds as it stands. It depends on `chek-extension`, the SDK that holds the contract's types and request helpers. Its `src/lib.rs` implements `Guest` for one type and exports it with `export_source!`.
+
+For finished sources to copy from, read [Chek's own extensions](https://github.com/readchek/extensions). Pepper&Carrot reads chapters and pages from a site's HTML. Project Gutenberg Classics serves EPUB books.
 
 ## Describe the source
 
@@ -47,7 +66,7 @@ fn manifest() -> Manifest {
 ```
 
 - Give `id` in reverse-DNS form, with a domain that you own. The id must be unique across every repository.
-- List in `sites` every host that the source fetches from, image hosts included. A request to any other host fails.
+- List in `sites` every host that the source fetches from, image hosts included. A request to any other host fails. To allow every subdomain of `example.com`, list `*.example.com`. That doesn't include `example.com` itself. Write only the host, without `https://`.
 - To read a site behind a browser challenge, add `Capability::Browser` to `capabilities`. The server's admin sets up [how challenges are solved](/self-hosting/extensions/#let-extensions-get-past-site-challenges).
 
 ## Read the site
@@ -62,6 +81,16 @@ Implement these four functions. Each one returns the site's own ids, which the s
 | `pages(chapter_id)` | The chapter's page images, in reading order |
 
 Return each image as a URL, with any headers that the site needs. The server fetches and caches the images. The app never contacts the site.
+
+Fill in every field of the values that you return. Rust doesn't build the source if one is missing. When the site doesn't give a value, use `None`, an empty `vec![]`, or `false` for `official`.
+
+| Type | Fields |
+| --- | --- |
+| `SeriesItem` | `id`, `title`, `cover`, `content_rating` |
+| `Series` | `id`, `title`, `summary`, `cover`, `contributors`, `reading_direction`, `status`, `year`, `tags`, `content_rating` |
+| `Chapter` | `id`, `title`, `number`, `version`, `published`, `language`, `release_group`, `official` |
+
+[`source.wit`](https://github.com/readchek/chek/blob/0.7.0/crates/chek-sources/wit/source.wit) describes each field. To make an image from its URL, call `image(url)`.
 
 To fetch and parse a response, use `Get`:
 
