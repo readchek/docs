@@ -40,15 +40,15 @@ If `curl` can't connect, run `docker logs chek` to see why the server stopped.
 
 A new server has no accounts. When it starts, it writes a one-time setup token to its log. Only a person who can read the log can create the first account.
 
-Find the token in the log:
+Find the link in the log:
 
 ```sh
 docker logs chek
 ```
 
-Next, open `http://localhost:8080` in a browser. The page shows **Welcome to Chek**. Click **Set up this server**. The admin panel shows **Set up Chek**.
+The line that starts with `no accounts yet` has a link such as `http://localhost:8080/admin#setup=<token>`. Open it in a browser. The admin panel shows **Set up Chek**, with **Setup token** filled in.
 
-Paste the token into **Setup token**. Then fill in **Your name** and a password of 8 or more characters, and click **Create admin account**.
+Fill in **Your name** and a password of 8 or more characters, and click **Create admin account**.
 
 The admin panel signs you in and shows **Add a library**. The web app is signed in too, so you can read without a second sign-in.
 

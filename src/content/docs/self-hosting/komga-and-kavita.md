@@ -56,6 +56,12 @@ Komga and Kavita can't tell Chek about changes, so Chek syncs on its own. A sync
 
 A sync reads a book again only if the book, its file, or its series changed. A book that has gone from Komga or Kavita becomes unavailable, but Chek doesn't delete it. If the book comes back, its reading position is still there. Chek keeps progress, bookmarks, highlights, and metadata edits, so a sync doesn't change them.
 
+## Change the address or the key
+
+If the Komga or Kavita server moves, or its account or key changes, open the library in the admin panel. Under **Address and sign-in**, fill in the new details and click **Save sign-in**. Chek checks them before it saves them, and then syncs the library. Everyone keeps their progress.
+
+With the API, send the `komga` or `kavita` object to `PATCH /api/v1/libraries/{libraryId}`. Send the credentials each time. If you leave out `libraryIds` or `writeProgress`, they stay as they are.
+
 ## Write progress back
 
 Chek writes the reading progress of the admin who added the library back to the Komga or Kavita account. Then Komga's or Kavita's own apps resume where Chek stopped. Chek writes back only that admin's progress, because every reader of the library shares the one account.
@@ -65,4 +71,4 @@ To turn this off, send `"writeProgress": false` when you add the library.
 - For Komga, Chek sends EPUB positions as Readium locators. It sends comics and PDFs as a page number.
 - For Kavita, Chek sends comics and PDFs as a page number. Kavita stores a book's position in a form that a Readium locator can't express. So Chek writes a book back only when the book is finished.
 
-When the reader reaches the last page, Chek marks the book as read. If Komga or Kavita refuses a write, Chek logs it and doesn't try again.
+When that admin finishes a book or marks it as finished, Chek marks it as read. When that admin marks it as unread, Chek marks it as unread there too. If Komga or Kavita refuses a write, Chek logs it and doesn't try again.

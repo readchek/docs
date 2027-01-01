@@ -5,7 +5,9 @@ description: Move to a new release, and keep a copy of the data that you can't r
 
 ## Update to a new release
 
-Each release is a tag on `main`, such as `0.7.0`, with an image of the same name. The `latest` tag follows releases, and `edge` follows `main`. Read the [release notes](https://github.com/readchek/chek/releases) before you update.
+Each release is a tag on `main`, such as `0.8.0`, with an image of the same name. The `latest` tag follows releases, and `edge` follows `main`. Read the [release notes](https://github.com/readchek/chek/releases) before you update.
+
+Before you update, [back up the database](#back-up-the-database). An older server can't open a database that a newer server has changed. To go back to the older release, you need the backup.
 
 To update with Docker, pull the image and run the container again with the same volumes:
 
@@ -20,7 +22,15 @@ docker stop chek && docker rm chek
 
 Keep the data volume. The server migrates the database when a new version starts. If a release changes how the server reads files, the migration starts a full rescan. So the first start after an update can scan every library again.
 
-To stay on one release, use its tag, such as `ghcr.io/readchek/chek:0.7.0`. Change the tag when you are ready to update.
+### Update from 0.7.0 or earlier to 0.8.0
+
+Chek 0.8.0 changes the database, and 0.7.0 can't open it afterwards. The `chek backup` command comes with 0.8.0, so make this backup [with the server stopped](#back-up-with-the-server-stopped). Then update.
+
+To go back to 0.7.0, [restore that backup](#restore-a-backup), and start the `0.7.0` image. Anything that people read after the update is lost.
+
+### Stay on one release
+
+To stay on one release, use its tag, such as `ghcr.io/readchek/chek:0.8.0`. Change the tag when you are ready to update.
 
 ## Know what to back up
 
@@ -38,19 +48,31 @@ The data folder holds these files. Your books stay in your own folders, which th
 
 The database uses SQLite's WAL mode. If you copy `chek.db` while the server writes to it, the copy can be incomplete. Use one of these two ways.
 
-To back up with the server stopped, stop it and copy the files. These commands are for the `docker run` setup. Docker Compose puts the project's folder name in front of the volume's name, so run `docker volume ls` to find it. Then use that name in place of `chek-data`, and use `docker compose stop` and `docker compose start`.
+### Back up while the server runs
+
+This command copies the whole database from the running server to a file in the current folder. It needs Chek 0.8.0 or later.
+
+```sh
+docker exec chek chek backup > chek-backup.db
+```
+
+With Docker Compose, run `docker compose exec -T chek chek backup > chek-backup.db`.
+
+A backup that fails shows an error and leaves an empty or incomplete file. Don't restore that file, because it can replace your accounts with an empty server. To make a backup every night, run this command from cron. It replaces the last backup only when the new one is complete:
+
+```sh
+docker exec chek chek backup > chek-backup.tmp && mv chek-backup.tmp chek-backup.db
+```
+
+### Back up with the server stopped
+
+Stop the server and copy the files. These commands are for the `docker run` setup. Docker Compose puts the project's folder name in front of the volume's name, so run `docker volume ls` to find it. Then use that name in place of `chek-data`, and use `docker compose stop` and `docker compose start`.
 
 ```sh
 docker stop chek
 docker run --rm -v chek-data:/data -v "$PWD":/backup debian:trixie-slim \
 	tar czf /backup/chek-data.tgz -C /data chek.db extensions/state.db
 docker start chek
-```
-
-To back up while the server runs, use the `sqlite3` tool on the host. To find the folder of a Docker volume, run `docker volume inspect chek-data`. You might need `sudo` to read it.
-
-```sh
-sqlite3 /path/to/data/chek.db ".backup '/backups/chek.db'"
 ```
 
 ## Restore a backup
@@ -68,13 +90,14 @@ docker run --rm -v chek-data:/data -v "$PWD":/backup debian:trixie-slim sh -c \
 docker start chek
 ```
 
-To restore a `chek.db` that you made with `sqlite3`, follow these steps:
+To restore a `chek-backup.db` that you made with `chek backup`, run these commands in its folder:
 
-1. Stop the server.
-2. Delete `chek.db-wal` and `chek.db-shm` from the data folder.
-3. Copy your backup over `chek.db`.
-4. Give the file to uid 10001.
-5. Start the server.
+```sh
+docker stop chek
+docker run --rm -v chek-data:/data -v "$PWD":/backup debian:trixie-slim sh -c \
+	'rm -f /data/chek.db-wal /data/chek.db-shm && cp /backup/chek-backup.db /data/chek.db && chown 10001 /data/chek.db'
+docker start chek
+```
 
 The extensions themselves aren't in the backup. After you restore into an empty folder, the server downloads the same version of each one again when it starts. People keep their extensions and settings.
 

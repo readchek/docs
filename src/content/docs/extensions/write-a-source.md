@@ -15,7 +15,7 @@ You need these tools:
 - The `chek` command. To install it, run this command:
 
 ```sh
-cargo install --git https://github.com/readchek/chek --tag 0.7.0 chek-cli
+cargo install --git https://github.com/readchek/chek --tag 0.8.0 chek-cli
 ```
 
 ## Start a source
@@ -111,6 +111,21 @@ If the source's chapters are books, such as EPUB or PDF files, also implement `c
 The server downloads a file only from the manifest's sites. A file can be up to 128 MiB and must arrive within five minutes. The server refuses a file that doesn't start as its format does, such as a sign-in page.
 
 Respect each site's terms for automated downloads. Prefer the catalogs and mirrors that the site offers for them.
+
+## Try the source
+
+To run the source on your own computer, give it something to search for:
+
+```sh
+chek ext try "some title"
+```
+
+The command builds the source and runs it in the same sandbox as the server, with the same limits. It searches, opens the first series and its first chapter, and fetches the first page or the book. It prints each answer with its time, and it stops at the first call that fails.
+
+- To start from a series or a chapter, add `--series <id>` or `--chapter <id>`.
+- To choose one source in a workspace, add `--source <crate>`.
+
+The command can't change images, so install the source on a server to check `transform_image`. To read a site behind a browser challenge, set `CHEK_BROWSER_SOLVER_URL` to your solver, as on a server.
 
 ## Build the source
 

@@ -12,7 +12,7 @@ To use the reader in an iPhone, iPad or Mac app, read [Add Chek Reader to an App
 The package is not on npm. To install it, name the repository and a release tag:
 
 ```sh
-bun add github:readchek/chek-reader#0.4.0
+bun add github:readchek/chek-reader#0.5.0
 ```
 
 ## Show a comic
@@ -74,11 +74,11 @@ A book needs the frame files. Each part of a book opens in a sandboxed frame, wh
 	)
 	```
 
-`Epub.open` reads an EPUB from a `Blob`. It throws `DrmError` for an encrypted book. The reader removes a book's scripts before the book opens.
+`Epub.open` reads an EPUB from a `Blob`, or from a `ByteSource`. A `ByteSource` has the file's `size` and a `read(start, end)` function for its bytes. With one, a book opens before its whole file arrives. `Epub.open` throws `DrmError` for an encrypted book. The reader removes a book's scripts before the book opens.
 
 While a page has focus, your document does not see key presses or mouse moves. `BookView` passes the keys that it does not use, such as Escape, to the `key` event. It reports mouse moves over the page to the `pointer` event.
 
-To read plain text or Markdown, open the file with `TextBook.plainText(file, fileName)` or `TextBook.markdown(file, fileName)`. Then pass the result to `BookView` in place of the EPUB.
+To read plain text or Markdown, open the file with `TextBook.plainText(file, fileName)` or `TextBook.markdown(file, fileName)`. To read a FictionBook file, use `FictionBook.open(file)`. To read a MOBI or AZW3 file, use `KindleBook.open(file)`, which throws `DrmError` for a protected book. Then pass the result to `BookView` in place of the EPUB.
 
 ## Show a PDF
 
