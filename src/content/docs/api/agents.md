@@ -3,7 +3,7 @@ title: Use Chek from an AI agent
 description: Call a Chek server from an agent or a script over MCP. Find an operation, read its arguments, call it, export a chapter, and handle errors.
 ---
 
-An agent can do everything that the Chek apps do: search libraries and sources, read and save reading progress, manage libraries and extensions, and export chapters. This page shows the calls an agent makes, with the answers from Chek server 0.6.0.
+An agent can do everything that the Chek apps do: search libraries and sources, read and save reading progress, manage libraries and extensions, and export chapters. This page shows the calls an agent makes, with the answers from Chek server 0.7.0.
 
 To connect Claude or Codex by hand, read [Connect an AI assistant over MCP](/api/mcp/) first. This page is for the agent itself, and for you when you write one.
 
@@ -11,7 +11,7 @@ To connect Claude or Codex by hand, read [Connect an AI assistant over MCP](/api
 
 | Way | Use it when |
 | --- | --- |
-| `POST /mcp` on the server | The agent can reach the server over HTTPS. Needs Chek server 0.6.0 or later |
+| `POST /mcp` on the server | The agent can reach the server over HTTPS. Needs Chek server 0.6.0 or later. This page describes 0.7.0 |
 | The [`@readchek/mcp`](https://www.npmjs.com/package/@readchek/mcp) package | The agent runs on your computer, the server is older, or exported files must land on your disk |
 | The HTTP API | You write the client yourself. Read the [API overview](/api/overview/) |
 
@@ -35,13 +35,43 @@ curl -s -X POST $SERVER/mcp \
 	-d '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
 ```
 
-The answer lists four tools: `findOperations`, `describeOperation`, `callOperation`, and `exportChapter`. Every example below is the `params` of a `tools/call` request:
+The answer lists five tools: `getOverview`, `findOperations`, `describeOperation`, `callOperation`, and `exportChapter`. Every example below is the `params` of a `tools/call` request:
 
 ```json
 { "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "findOperations", "arguments": { "query": "reading progress" } } }
 ```
 
 A request without a valid token answers `401` with a `WWW-Authenticate` header. The header names the address where an MCP client learns how to sign in.
+
+## Start with an overview
+
+To learn what the server holds, call `getOverview`. It takes no arguments:
+
+```json
+{ "name": "getOverview", "arguments": {} }
+```
+
+The answer's text is one JSON object:
+
+```json
+{
+	"server": { "version": "0.7.0" },
+	"user": { "id": 1, "name": "sam", "role": "admin" },
+	"libraries": [{ "libraryId": 1, "name": "Comics", "kind": "folder", "scan": "idle" }],
+	"continueReading": [{ "publicationId": 3, "title": "Test Comic 1", "seriesId": 2, "series": "Test Comic", "format": "cbz", "read": 0.5 }],
+	"recentlyAdded": [{ "publicationId": 3, "title": "Test Comic 1", "seriesId": 2, "series": "Test Comic", "format": "cbz" }],
+	"installedExtensions": [],
+	"next": ["searchPublications finds books and comics in the libraries by title."]
+}
+```
+
+| Field | Contents |
+| --- | --- |
+| `continueReading` | Up to five publications that the person is reading. `read` is the position from 0 to 1 |
+| `recentlyAdded` | The five newest publications |
+| `next` | Operations to try next |
+
+The ids in the answer are the ids that other operations take. If one part fails, that part holds an `error` and the other parts still come back.
 
 ## Find an operation
 
@@ -54,10 +84,12 @@ To find an operation, call `findOperations` with a few words:
 The answer has one line for each match, best match first, and at most 15 lines:
 
 ```text
-getProgress: GET /api/v1/publications/{publicationId}/progress (Progress). Get your reading position
-saveProgress: PUT /api/v1/publications/{publicationId}/progress (Progress). Save your reading position
-listContinueReading: GET /api/v1/me/continue-reading (Progress). List publications to continue
+getProgress: GET /api/v1/publications/{publicationId}/progress (Progress). Get your reading position. Needs publicationId.
+saveProgress: PUT /api/v1/publications/{publicationId}/progress (Progress). Save your reading position. Needs publicationId, body.
+listContinueReading: GET /api/v1/me/continue-reading (Progress). List publications to continue.
 ```
+
+`Needs` names the arguments that the operation can't run without.
 
 To list every operation, leave `query` empty. To list one group, set `tag` to `Accounts`, `Libraries`, `Catalog`, `Reading`, `Progress`, `Annotations`, or `Extensions`.
 
@@ -169,29 +201,82 @@ A publication that is already one file, such as an EPUB, comes back as that file
 
 ## Handle a failed call
 
-A failed call has `isError: true`. Its text holds the HTTP status and the API's error body:
+A failed call has `isError: true`. Its text holds the message and a hint:
 
 ```text
-Chek answered 404: {"code":"not_found","message":"publication 999 does not exist"}
+Chek answered 404: publication 999 does not exist
+
+Check the id. Ids come from list and search operations such as searchPublications, listLibraries and listInstalledExtensions.
 ```
 
-Branch on `code`, not on `message`. The message can change between releases.
+`structuredContent.error` holds the same failure as data:
 
-| Code | What to do |
+```json
+{
+	"code": "not_found",
+	"message": "Chek answered 404: publication 999 does not exist",
+	"status": 404,
+	"operationId": "getPublication",
+	"hint": "Check the id. Ids come from list and search operations such as searchPublications, listLibraries and listInstalledExtensions."
+}
+```
+
+| Field | Contents |
+| --- | --- |
+| `code` | The API's error code when the API answered. Otherwise a code from the second table below |
+| `message` | What went wrong. The wording can change between releases |
+| `status` | The HTTP status, when the API answered |
+| `operationId` | The operation that failed |
+| `hint` | What to try next |
+| `details` | The other fields of the API's error, such as `current` on a `progress_conflict` |
+
+Branch on `code`, not on `message`.
+
+| Code from the API | What to do |
 | --- | --- |
 | `not_found` | Check the id. A library that the account can't see also answers `not_found` |
 | `bad_request` | Read the arguments again with `describeOperation` |
 | `forbidden` | The operation needs an admin. Don't retry |
-| `progress_conflict` | Another device saved a newer position. The body's `current` holds it. Save again with `current.revision` as `expectedRevision` only if the person wants to replace it |
+| `progress_conflict` | Another device saved a newer position. `details.current` holds it. Save again with `details.current.revision` as `expectedRevision` only if the person wants to replace it |
 | `source_failed`, `source_unavailable` | The extension's source failed. Try again later |
 
-An argument with the wrong name is not an error on 0.6.0. The server ignores it, so check the names against `describeOperation` when an answer looks wrong.
+The tools check the arguments before they call the API. These codes mean that nothing reached the API:
 
-An unknown tool name is a JSON-RPC error with the code `-32602`, not a tool result.
+| Code | Meaning |
+| --- | --- |
+| `invalid_arguments` | An argument is missing, has the wrong name, or has the wrong type. The message names every problem |
+| `unknown_operation` | No operation has that id. The hint names the ids that are close |
+| `unsupported` | The operation takes a file's bytes, which `/mcp` can't send. The package can |
+| `export_failed` | `exportChapter` couldn't make the file |
+
+The package adds `not_signed_in`, `unreachable`, `timed_out`, and `unknown_tool`.
+
+A call with a wrong argument name fails like this:
+
+```text
+searchPublications: there's no argument query (did you mean q?); q is required.
+
+searchPublications takes cursor, libraryId, limit, q. Read them with describeOperation searchPublications.
+```
+
+On `/mcp`, an unknown tool name is a JSON-RPC error with the code `-32602`, not a tool result.
+
+## Offer the ready-made prompts
+
+The server and the package offer four prompts through `prompts/list`. A client that supports MCP prompts shows them to the person, such as `/mcp__chek__reading-now` in Claude Code.
+
+| Prompt | Arguments | What it asks the assistant for |
+| --- | --- | --- |
+| `reading-now` | None | What the person is reading, and what to pick up next |
+| `find` | `title` | A title, searched in the libraries and then in the installed sources |
+| `export-chapter` | `title`, and `format` (`pdf` or `cbz`) | A chapter found by title and saved as one file |
+| `server-checkup` | None | For admins: scan status, extensions with updates, and unused devices |
+
+To read a prompt's message, send `prompts/get` with its `name` and `arguments`.
 
 ## Use the package from a script
 
-The `@readchek/mcp` package runs the same tools from the command line. It needs Node.js 20 or later. For a script, set the server and the account in the environment:
+The `@readchek/mcp` package runs the same tools from the command line. It needs Node.js 20 or later, and version 0.2.0 or later for what this page describes. For a script, set the server and the account in the environment:
 
 ```sh
 export CHEK_URL=https://chek.example.org
@@ -207,7 +292,7 @@ The package saves an exported chapter to `~/Downloads` and prints its path. To s
 
 ## Keep an agent from changing data
 
-To offer an agent only the operations that read, set `CHEK_MCP_READ_ONLY=1` for the package. An operation that writes then answers `No operation named deleteLibrary`.
+To offer an agent only the operations that read, set `CHEK_MCP_READ_ONLY=1` for the package. An operation that writes then fails with the code `unknown_operation` and the message `deleteLibrary isn't offered here.`
 
 To offer only some groups of operations, set `CHEK_MCP_TAGS` to their names, such as `Catalog,Progress`.
 
@@ -219,4 +304,4 @@ The server's `/mcp` has no such setting. To limit an agent there, sign it in wit
 | --- | --- |
 | [`/llms.txt`](https://docs.chek.page/llms.txt) | A list of every guide with a one-line description |
 | [`/llms-full.txt`](https://docs.chek.page/llms-full.txt) | Every guide in one Markdown file |
-| [`openapi.yaml`](https://github.com/readchek/chek/blob/0.6.0/openapi.yaml) | The API contract for release 0.6.0 |
+| [`openapi.yaml`](https://github.com/readchek/chek/blob/0.7.0/openapi.yaml) | The API contract for release 0.7.0 |

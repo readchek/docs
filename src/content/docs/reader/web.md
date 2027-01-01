@@ -12,7 +12,7 @@ To use the reader in an iPhone, iPad or Mac app, read [Add Chek Reader to an App
 The package is not on npm. To install it, name the repository and a release tag:
 
 ```sh
-bun add github:readchek/chek-reader#0.3.1
+bun add github:readchek/chek-reader#0.4.0
 ```
 
 ## Show a comic
@@ -62,7 +62,9 @@ A book needs the frame files. Each part of a book opens in a sandboxed frame, wh
 		element,
 		epub,
 		{
-			location: (place) => save(place.locator),
+			location: (place) => {
+				if (place.turned) save(place.locator)
+			},
 			tap: () => toggleControls(),
 			externalLink: (url) => open(url, "_blank", "noopener"),
 			error: (error) => show(error),
@@ -99,6 +101,8 @@ PDFs use [pdf.js](https://github.com/mozilla/pdf.js), which the package loads on
 ## Save the reading position
 
 Every view reports its place through the `location` event. `place.locator` is a `Locator`, the same JSON that the Swift package uses. A position that you save in a browser opens at the same place on iPhone.
+
+A `BookView` also reports the page that a book opens on, and a page that it lays out again in a new size. For those pages, `place.turned` is `false`. Save a position only when `place.turned` is `true`. The other pages start before the saved place, so saving them moves the reader back.
 
 To open at a saved position, pass the locator when you make the view. It is the fifth argument of both `ComicView` and `BookView`.
 

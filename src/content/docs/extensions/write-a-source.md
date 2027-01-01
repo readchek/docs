@@ -15,7 +15,7 @@ You need these tools:
 - The `chek` command. To install it, run this command:
 
 ```sh
-cargo install --git https://github.com/readchek/chek --tag 0.6.0 chek-cli
+cargo install --git https://github.com/readchek/chek --tag 0.7.0 chek-cli
 ```
 
 ## Start a source

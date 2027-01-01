@@ -46,11 +46,11 @@ Find the token in the log:
 docker logs chek
 ```
 
-Next, open `http://localhost:8080/admin` in a browser. The admin panel shows **Set up Chek**.
+Next, open `http://localhost:8080` in a browser. The page shows **Welcome to Chek**. Click **Set up this server**. The admin panel shows **Set up Chek**.
 
 Paste the token into **Setup token**. Then fill in **Your name** and a password of 8 or more characters, and click **Create admin account**.
 
-The admin panel signs you in and shows **Add a library**.
+The admin panel signs you in and shows **Add a library**. The web app is signed in too, so you can read without a second sign-in.
 
 ## Add your folder
 
@@ -62,11 +62,19 @@ Type `Comics` in **Name**, and click **Add library**.
 
 The server starts to scan the folder at once. The library's page shows the scan under **Scan**. Books show up as the server finds them, and a large folder takes some minutes.
 
+When the scan finds books, the page shows a count, such as `Chek has 5 books in 2 series here.`
+
+If the page shows `No books or comics found in /library`, the server can't see your files. Check the path in the `-v` option of the `docker run` command.
+
 ## Read in the browser
 
-Open `http://localhost:8080/` in a new tab. This is the Chek web app, and the server serves it too.
+On the library's page, click **Start reading**. This opens the Chek web app at `http://localhost:8080`. The server serves the web app too.
 
-Sign in with the name and password of the admin account. Then click **Shared**, and open the **Comics** library. Click a comic to read it.
+**Reading Now** shows your comics under **Recently Added**. Click a comic to read it.
+
+To browse the whole library, click **Shared**, and open the **Comics** library.
+
+If you open the web app in another browser, sign in with the name and password of the admin account.
 
 ## Read in the app
 
