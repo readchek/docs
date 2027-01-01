@@ -15,7 +15,7 @@ If the server has an HTTPS address, you can also manage it from [app.chek.page/a
 
 A server with no accounts shows **Set up Chek**.
 
-1. In **Setup token**, enter the token. If you set `CHEK_SETUP_TOKEN`, use that value. If you didn't, find the one-time token in the log with `docker logs chek`. With Docker Compose, run `docker compose logs chek`.
+1. In **Setup token**, enter the token. If you set `CHEK_SETUP_TOKEN`, use that value. If you didn't, open the link in the server's log, which fills in the token. To read the log, run `docker logs chek`, or `docker compose logs chek` with Docker Compose.
 2. Fill in **Your name**, **Password**, and **Password again**. The password needs 8 or more characters.
 3. Click **Create admin account**.
 
@@ -30,7 +30,9 @@ The admin panel signs you in and opens **Add a library**. After the first admin 
 
 The server starts the first scan at once. It also scans every folder library each time it starts, and again every hour. A scan skips files whose size and modification time haven't changed. To scan more or less often, set `CHEK_FOLDER_SCAN_MINUTES`. To pick up changes at once, open the library in **Libraries** and click **Scan now**.
 
-A library can also read a [Komga or Kavita server](/self-hosting/komga-and-kavita/) or run an [extension](/self-hosting/extensions/#turn-an-extension-into-a-library).
+If a scan can't read a file, it skips the file and adds the rest. The library's page lists each skipped file with the reason. Fix or replace the file, and click **Scan now**.
+
+To add books from the admin panel, read [Upload files](/self-hosting/uploads/). A library can also read a [Komga or Kavita server](/self-hosting/komga-and-kavita/) or run an [extension](/self-hosting/extensions/#turn-an-extension-into-a-library).
 
 ## Create accounts for other people
 
@@ -42,13 +44,17 @@ An account is an admin or a reader. A reader sees only the libraries that you ch
 4. For a reader, choose the libraries under **Libraries they can read**.
 5. Click **Add person**.
 
+The account's page opens. **How they sign in** shows the server's address. Send the person that address with their name and password.
+
 To change an account's role, password, or libraries, open the account in **People**. For the rules on roles, sessions, and sign-in limits, read [Accounts and access](/self-hosting/users/).
 
-## Rename or delete a library
+## Rename, move, or delete a library
 
 Open the library in **Libraries**.
 
 - To rename it, change the name under **Name** and click **Rename**.
+- To point it at another folder, choose the folder under **Folder** and click **Change folder**. Everyone keeps their progress, bookmarks, and highlights in the books at the same place inside the new folder. Books that aren't there become unavailable. They come back if you change the folder back.
+- To change the address, account, or key of a Komga or Kavita library, fill in **Address and sign-in** and click **Save sign-in**.
 - To delete it, click **Delete library**. Deleting a library deletes everyone's progress, bookmarks, and highlights in it. The files stay in the folder, and the books stay on Komga or Kavita. You can't delete a library while the server scans it.
 
 ## Connect a client
@@ -92,7 +98,7 @@ curl -X POST $SERVER/api/v1/libraries \
 	-d '{"name": "Books", "path": "/library/books"}'
 ```
 
-To scan a library again, send `POST /api/v1/libraries/{libraryId}/scan`. To rename it, send `PATCH /api/v1/libraries/{libraryId}`. To delete it, send `DELETE /api/v1/libraries/{libraryId}`.
+To scan a library again, send `POST /api/v1/libraries/{libraryId}/scan`. To rename or move it, send `PATCH /api/v1/libraries/{libraryId}` with a `name`, a `path`, or both. To list the files that the last scan couldn't read, send `GET /api/v1/libraries/{libraryId}/scan/failures`. To delete it, send `DELETE /api/v1/libraries/{libraryId}`.
 
 To create an account, send its name, password, role, and the ids of the libraries that a reader may see:
 

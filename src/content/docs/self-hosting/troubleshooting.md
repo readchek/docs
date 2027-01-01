@@ -7,6 +7,26 @@ description: Fix common problems with Chek server.
 
 Read the log with `docker logs chek`, or `docker compose logs chek` with Docker Compose. If a setting is wrong, the log names the variable and the reason, such as `CHEK_SETUP_TOKEN: use at least 32 characters`. Fix the variable and start the server again.
 
+If you misspell the name of a `CHEK_` variable, the server starts without it and writes a warning to the log.
+
+## The server runs but doesn't answer
+
+Docker checks the server every 30 seconds. To see the result, run `docker ps`, which shows `healthy` or `unhealthy`. To see why a check fails, run this command:
+
+```sh
+docker exec chek chek healthcheck
+```
+
+## You forgot the admin's password
+
+To give an account a new password, run this command with the account's name:
+
+```sh
+docker exec chek chek reset-password admin
+```
+
+The command prints the new password and signs the account out on every device. If no account has that name, the command lists the accounts. You don't need to restart the server. Sign in with the new password, and then change it in **Settings**.
+
 ## The setup token isn't in the log
 
 The server writes the token only while it has no accounts. Look further back in `docker logs chek`. Or set your own token in `CHEK_SETUP_TOKEN`, and then create the container again. A restart alone doesn't change a container's variables.
@@ -18,6 +38,8 @@ If the admin panel asks you to sign in instead of showing **Set up Chek**, an ad
 1. Check that the library's path is the path inside the container, such as `/library/comics`, not the path on the host.
 2. Check that the container can read the files. The image runs as uid 10001, so that user or everyone needs read access.
 3. Wait for the scan to finish. In the admin panel, the library's page shows the scan under **Scan**. With the API, `GET /api/v1/libraries` shows the `scan` state of each library.
+
+The library's page in the admin panel lists the files that the last scan couldn't read, with the reason for each one.
 
 The server skips files that aren't a format it reads. It reads EPUB, PDF, CBZ, CBR, CB7, CBT, MOBI, AZW3, FB2, plain text, and Markdown.
 

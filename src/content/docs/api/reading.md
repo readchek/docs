@@ -80,7 +80,9 @@ GET /api/v1/publications/{publicationId}/progress
 }
 ```
 
-If nothing is saved, `revision` is `0` and `locator` is `null`.
+If nothing was ever saved, `revision` is `0` and `locator` is `null`. If a person marked the publication as unread, `locator` is `null` and `revision` is higher than before.
+
+To show a series with the person's place in each publication, you need only one request. Each item of `GET /api/v1/series/{seriesId}/publications` has a `progress` field, which is `null` if there is no position.
 
 ## Save the reading position
 
@@ -112,6 +114,24 @@ To resolve the conflict, follow these steps:
 The server never picks a position itself. A reader who goes back to reread a chapter meant to go back.
 
 When `totalProgression` is `1`, the publication is finished, and it leaves Continue reading.
+
+## Mark as finished or unread
+
+To mark one publication or a whole series without opening it, send one of these requests:
+
+| Request | What it does |
+| --- | --- |
+| `PUT /api/v1/publications/{publicationId}/finished` | Marks the publication as finished. A saved position stays where it is |
+| `DELETE /api/v1/publications/{publicationId}/progress` | Marks the publication as unread, and clears the position from every device |
+| `PUT /api/v1/series/{seriesId}/finished` | Marks every publication in the series as finished |
+| `DELETE /api/v1/series/{seriesId}/progress` | Marks every publication in the series as unread |
+
+Bookmarks and highlights stay.
+
+If your client keeps its own copy of a position, compare revisions when `locator` is `null`:
+
+- If the server's `revision` is higher than yours, the person marked the publication as unread. Clear your copy.
+- If the server's `revision` is lower than yours, the server lost the position, such as after a restored backup. Send your copy again.
 
 ## Sync bookmarks and highlights
 

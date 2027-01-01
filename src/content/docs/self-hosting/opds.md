@@ -8,8 +8,10 @@ Chek serves an [OPDS 2](https://specs.opds.io/opds-2.0) catalog. Reading apps th
 1. In the reading app, add this catalog address:
 
    ```
-   https://chek.example.org/opds/v2/catalog
+   https://chek.example.org/opds
    ```
+
+   The address leads to the catalog at `/opds/v2/catalog`. If your app doesn't follow it, or your server is older than 0.8.0, enter that full address.
 
 2. Sign in with a Chek name and password.
 

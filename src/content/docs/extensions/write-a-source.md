@@ -11,10 +11,10 @@ This page takes you from an empty folder to a built source. To put the result on
 
 You need these tools:
 
-- Rust 1.97 or later, with the `wasm32-wasip2` target. To install Rust, use [rustup](https://rustup.rs). To add the target, run `rustup target add wasm32-wasip2`.
+- Rust 1.97 or later. To install Rust, use [rustup](https://rustup.rs).
 - The `chek` command.
 
-Chek 0.7.0 comes with the command built for three kinds of computer:
+Chek 0.8.0 comes with the command built for three kinds of computer:
 
 | Computer | Target |
 | --- | --- |
@@ -26,13 +26,13 @@ To install the command, set `TARGET` to your computer's target and run these com
 
 ```sh
 TARGET=aarch64-apple-darwin
-curl -fsSL https://github.com/readchek/chek/releases/download/0.7.0/chek-$TARGET.tar.gz | tar -xz -C ~/.cargo/bin
+curl -fsSL https://github.com/readchek/chek/releases/download/0.8.0/chek-$TARGET.tar.gz | tar -xz -C ~/.cargo/bin
 ```
 
 On any other computer, compile the command instead. This takes a few minutes:
 
 ```sh
-cargo install --locked --git https://github.com/readchek/chek --tag 0.7.0 chek-cli
+cargo install --locked --git https://github.com/readchek/chek --tag 0.8.0 chek-cli
 ```
 
 ## Start a source
@@ -44,7 +44,9 @@ chek ext new my-source
 cd my-source
 ```
 
-The crate builds as it stands. It depends on `chek-extension`, the SDK that holds the contract's types and request helpers. Its `src/lib.rs` implements `Guest` for one type and exports it with `export_source!`.
+The crate builds as it stands. Its functions read a made-up site at `example.com`, so replace the addresses and field names with your site's. On the first build, rustup adds the WebAssembly target that the crate's `rust-toolchain.toml` names. For a crate without that file, run `rustup target add wasm32-wasip2`.
+
+The crate depends on `chek-extension`, the SDK that holds the contract's types and request helpers. Its `src/lib.rs` implements `Guest` for one type and exports it with `export_source!`.
 
 For finished sources to copy from, read [Chek's own extensions](https://github.com/readchek/extensions). Pepper&Carrot reads chapters and pages from a site's HTML. Project Gutenberg Classics serves EPUB books.
 
@@ -82,7 +84,7 @@ Implement these four functions. Each one returns the site's own ids, which the s
 
 Return each image as a URL, with any headers that the site needs. The server fetches and caches the images. The app never contacts the site.
 
-Fill in every field of the values that you return. Rust doesn't build the source if one is missing. When the site doesn't give a value, use `None`, an empty `vec![]`, or `false` for `official`.
+When the site doesn't give a value, use `None`, an empty `vec![]`, or `false` for `official`. In a `Series` or a `Chapter`, you can end with `..Default::default()` to leave out those fields.
 
 | Type | Fields |
 | --- | --- |
@@ -90,7 +92,7 @@ Fill in every field of the values that you return. Rust doesn't build the source
 | `Series` | `id`, `title`, `summary`, `cover`, `contributors`, `reading_direction`, `status`, `year`, `tags`, `content_rating` |
 | `Chapter` | `id`, `title`, `number`, `version`, `published`, `language`, `release_group`, `official` |
 
-[`source.wit`](https://github.com/readchek/chek/blob/0.7.0/crates/chek-sources/wit/source.wit) describes each field. To make an image from its URL, call `image(url)`.
+[`source.wit`](https://github.com/readchek/chek/blob/0.8.0/crates/chek-sources/wit/source.wit) describes each field. To make an image from its URL, call `image(url)`.
 
 To fetch and parse a response, use `Get`:
 
@@ -141,6 +143,21 @@ The server downloads a file only from the manifest's sites. A file can be up to 
 
 Respect each site's terms for automated downloads. Prefer the catalogs and mirrors that the site offers for them.
 
+## Try the source
+
+To run the source on your own computer, give it something to search for:
+
+```sh
+chek ext try "some title"
+```
+
+The command builds the source and runs it in the same sandbox as the server, with the same limits. It searches, opens the first series and its first chapter, and fetches the first page or the book. It prints each request and each answer with its time, and it stops at the first call that fails. It also prints what your source writes with `eprintln!` and `dbg!`, and where the source panicked.
+
+- To start from a series or a chapter, add `--series <id>` or `--chapter <id>`.
+- To choose one source in a workspace, add `--source <crate>`.
+
+The command can't change images, so install the source on a server to check `transform_image`. To read a site behind a browser challenge, set `CHEK_BROWSER_SOLVER_URL` to your solver, as on a server.
+
 ## Build the source
 
 To build every source in the folder, run this command:
@@ -149,7 +166,7 @@ To build every source in the folder, run this command:
 chek ext build
 ```
 
-The command writes a repository to `dist`: each component, and an `index.json` that lists them. It fails if a source doesn't build or doesn't answer `manifest`.
+The command writes a repository to `dist`: each component, and an `index.json` that lists them. It fails if a source doesn't build, doesn't answer `manifest`, or has a manifest that a server would refuse.
 
 Raise the crate's version in `Cargo.toml` for every change. A server offers an update only when the index lists a new version.
 

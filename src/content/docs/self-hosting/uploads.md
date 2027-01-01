@@ -1,9 +1,21 @@
 ---
 title: Upload files
-description: Add a file to a folder library over HTTP.
+description: Add files to a folder library from the admin panel or over HTTP.
 ---
 
-An admin can upload a file into a folder library. The library's folder must be mounted read-write.
+An admin can upload files into a folder library. The library's folder must be mounted read-write, without `:ro`.
+
+## Upload from the admin panel
+
+1. Open the library in **Libraries**, and find **Add books**.
+2. To put the files in a folder of the library, enter its name in **Folder in the library**. Files in one folder make a series, unless the files name theirs.
+3. Click **Choose files** or **Choose a folder**.
+
+The panel sends one file at a time and shows the progress. It leaves out files that Chek can't read, and it shows the reason for each file that the server refuses. Keep the page open until every file is sent.
+
+## Upload over HTTP
+
+Send each file with a `PUT` request:
 
 ```sh
 curl -X PUT "$SERVER/api/v1/libraries/1/files/Saga/Saga%20001.cbz" \
@@ -16,7 +28,7 @@ The path after `files/` is where the file goes, relative to the library's folder
 
 ## Rules for uploads
 
-- The file must end in `.epub`, `.pdf`, `.cbz`, `.cbr`, `.cb7`, or `.cbt`, and its contents must match that format.
+- The file must be a [format that Chek reads](/self-hosting/troubleshooting/#a-library-is-empty), and its contents must match its name.
 - Each part of the path must be a plain name. The server refuses `.`, `..`, names that start with `.`, and folders that link outside the library.
 - An upload never replaces a file. If a file is already at the path, the server answers `409 file_exists`.
 - If the server can't write to the folder, it answers `409 library_read_only`.

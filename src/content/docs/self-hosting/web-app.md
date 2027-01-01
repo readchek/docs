@@ -16,6 +16,18 @@ The Docker image includes the app, so this works on plain HTTP too. A server on 
 
 If you sign in to Chek with a [sign-in provider](/self-hosting/sign-in-providers/), set a password in the Chek app first. The web app signs in only with a name and password.
 
+## Read in the web app
+
+The web app opens every format that the server reads, apart from files with DRM.
+
+- To sort a library, click **Title** beside its search field and choose **Recently added** or **Recently read**. To start the list at a letter, click **A–Z**. This button shows in a library with more than one page of series.
+- To mark a book as finished or unread, click the `⋯` button beside it and choose **Mark as finished** or **Mark as unread**. The button beside a series marks every book in it.
+- To save a book's file to your device, click the `⋯` button on the book's page and choose **Download file**.
+- To read in full screen, click the full screen button in the reader, or press `F`. Press `Escape` to leave it.
+- To hear about new chapters on a site, open a series and click **Follow**. The series shows on **Reading Now** under **Following**. Follows stay in that browser.
+
+The iPhone and Android apps follow a book that you mark as unread from version 2.4.
+
 ## Use app.chek.page
 
 1. Check that the server has an HTTPS address. A page on HTTPS can't call a server on plain HTTP, so app.chek.page can't reach a server at an address such as `http://192.168.1.20:8080`.
@@ -34,4 +46,4 @@ The server serves the app only when `CHEK_WEB_DIR` points at the app's build. Th
 2. In its `web` folder, run `bun install`, and then `bun run build:server`.
 3. Set `CHEK_WEB_DIR` to the `dist-server` folder that the build makes, and start the server.
 
-Without `CHEK_WEB_DIR`, the server serves only the API and OPDS, and `/admin` answers `404`.
+Without `CHEK_WEB_DIR`, the server serves only the API and OPDS, and `/` and `/admin` answer `404` with a page that says how to add the app.
