@@ -20,6 +20,7 @@ If you sign in to Chek with a [sign-in provider](/self-hosting/sign-in-providers
 
 The web app opens every format that the server reads, apart from files with DRM.
 
+- To sort a library, click **Title** beside its search field and choose **Recently added** or **Recently read**. To start the list at a letter, click **A–Z**. This button shows in a library with more than one page of series.
 - To mark a book as finished or unread, click the `⋯` button beside it and choose **Mark as finished** or **Mark as unread**. The button beside a series marks every book in it.
 - To save a book's file to your device, click the `⋯` button on the book's page and choose **Download file**.
 - To read in full screen, click the full screen button in the reader, or press `F`. Press `Escape` to leave it.
