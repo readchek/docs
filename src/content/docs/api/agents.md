@@ -283,7 +283,6 @@ export CHEK_URL=https://chek.example.org
 export CHEK_NAME=sam
 export CHEK_PASSWORD='<password>'
 
-npx -y @readchek/mcp call getOverview
 npx -y @readchek/mcp call findOperations '{"query":"continue reading"}'
 npx -y @readchek/mcp call callOperation '{"operationId":"searchPublications","arguments":{"q":"test comic"}}'
 npx -y @readchek/mcp call exportChapter '{"publicationId":"3","format":"cbz"}'
